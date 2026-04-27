@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DataPulse — AI SQL Engine</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:       #06080f;
+      --surface:  #0d1117;
+      --border:   #1e2535;
+      --accent:   #00e5ff;
+      --accent2:  #7c3aed;
+      --text:     #e2e8f0;
+      --muted:    #64748b;
+      --success:  #10b981;
+      --danger:   #ef4444;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* ── LEFT PANEL ── */
+    .left-panel {
+      width: 55%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .left-panel::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 50%, rgba(0,229,255,.08) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 80% 20%, rgba(124,58,237,.1) 0%, transparent 55%);
+    }
+    .grid-bg {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,229,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,229,255,.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      animation: gridScroll 20s linear infinite;
+    }
+    @keyframes gridScroll {
+      0%   { background-position: 0 0; }
+      100% { background-position: 40px 40px; }
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      padding: 60px;
+    }
+    .brand-mark {
+      display: flex; align-items: center; gap: 14px;
+      margin-bottom: 56px;
+    }
+    .brand-icon {
+      width: 44px; height: 44px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+    .brand-name {
+      font-size: 18px; font-weight: 700; letter-spacing: .05em;
+      color: var(--text);
+    }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(0,229,255,.07);
+      border: 1px solid rgba(0,229,255,.2);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px; color: var(--accent);
+      letter-spacing: .08em; text-transform: uppercase;
+      margin-bottom: 28px;
+    }
+    .hero-tag span { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+    h1 {
+      font-size: clamp(2.4rem, 4vw, 3.4rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 20px;
+      letter-spacing: -.02em;
+    }
+    h1 em { font-style: normal; color: var(--accent); }
+    .hero-sub {
+      font-size: 15px; color: var(--muted);
+      font-family: 'DM Mono', monospace;
+      line-height: 1.7; max-width: 400px;
+      margin-bottom: 48px;
+    }
+    .feature-list { display: flex; flex-direction: column; gap: 14px; }
+    .feature-item {
+      display: flex; align-items: center; gap: 14px;
+      font-size: 13px; color: var(--muted);
+      font-family: 'DM Mono', monospace;
+    }
+    .feature-item .dot {
+      width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 14px;
+    }
+    .dot-cyan  { background: rgba(0,229,255,.1); border: 1px solid rgba(0,229,255,.25); }
+    .dot-violet{ background: rgba(124,58,237,.1); border: 1px solid rgba(124,58,237,.25); }
+    .dot-green { background: rgba(16,185,129,.1); border: 1px solid rgba(16,185,129,.25); }
+    .dot-amber { background: rgba(251,191,36,.1); border: 1px solid rgba(251,191,36,.25); }
+
+    /* floating cards */
+    .float-card {
+      position: absolute;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      backdrop-filter: blur(10px);
+      animation: floatY 6s ease-in-out infinite;
+    }
+    .float-card.card-1 { top: 12%; right: 8%; animation-delay: 0s; }
+    .float-card.card-2 { bottom: 18%; left: 6%; animation-delay: 2s; }
+    .float-card.card-3 { bottom: 35%; right: 4%; animation-delay: 4s; }
+    @keyframes floatY {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-10px); }
+    }
+    .card-label { font-size: 9px; text-transform: uppercase; letter-spacing: .1em; color: var(--accent); margin-bottom: 6px; }
+    .card-val   { font-size: 18px; font-weight: 500; color: var(--text); }
+
+    /* ── RIGHT PANEL ── */
+    .right-panel {
+      width: 45%;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      padding: 48px;
+    }
+    .auth-box { width: 100%; max-width: 400px; }
+
+    /* tab switcher */
+    .tabs {
+      display: flex;
+      background: rgba(255,255,255,.03);
+      border: 1px solid var(--border);
+      border-radius: 12px; padding: 4px;
+      margin-bottom: 36px;
+    }
+    .tab-btn {
+      flex: 1; padding: 10px;
+      border: none; background: transparent;
+      font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 600;
+      color: var(--muted); cursor: pointer; border-radius: 9px;
+      transition: all .25s;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(0,229,255,.12), rgba(124,58,237,.12));
+      color: var(--text);
+      border: 1px solid rgba(0,229,255,.2);
+    }
+
+    .form-section { display: none; }
+    .form-section.active { display: block; }
+
+    .section-title { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+    .section-sub   { font-size: 12px; color: var(--muted); font-family: 'DM Mono', monospace; margin-bottom: 28px; }
+
+    .field { margin-bottom: 16px; }
+    .field label {
+      display: block; font-size: 11px; font-weight: 600;
+      letter-spacing: .07em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 8px;
+    }
+    .input-wrap { position: relative; }
+    .input-wrap .ico {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      font-size: 15px; opacity: .5;
+    }
+    input[type=text], input[type=password], input[type=tel] {
+      width: 100%;
+      background: rgba(255,255,255,.03);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px 12px 42px;
+      color: var(--text);
+      font-family: 'DM Mono', monospace; font-size: 13px;
+      outline: none; transition: border-color .2s, box-shadow .2s;
+    }
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0,229,255,.08);
+    }
+    input::placeholder { color: var(--muted); }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none; border-radius: 10px;
+      color: #fff; font-family: 'Syne', sans-serif;
+      font-size: 14px; font-weight: 700; letter-spacing: .04em;
+      cursor: pointer; margin-top: 8px;
+      transition: opacity .2s, transform .15s;
+      position: relative; overflow: hidden;
+    }
+    .btn-primary::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,.1), transparent);
+    }
+    .btn-primary:hover { opacity: .9; transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+
+    .divider { height: 1px; background: var(--border); margin: 24px 0; }
+
+    .alt-action {
+      text-align: center; font-size: 12px; color: var(--muted);
+      font-family: 'DM Mono', monospace;
+    }
+    .alt-action a { color: var(--accent); text-decoration: none; font-weight: 500; }
+
+    .error-box {
+      background: rgba(239,68,68,.08);
+      border: 1px solid rgba(239,68,68,.25);
+      border-radius: 8px; padding: 10px 14px;
+      font-size: 12px; color: #f87171;
+      font-family: 'DM Mono', monospace;
+      margin-bottom: 16px;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media(max-width: 768px) {
+      body { flex-direction: column; }
+      .left-panel { display: none; }
+      .right-panel { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LEFT PANEL -->
+  <div class="left-panel">
+    <div class="grid-bg"></div>
+
+    <!-- Floating stat cards -->
+    <div class="float-card card-1">
+      <div class="card-label">SQL Generated</div>
+      <div class="card-val" style="color:var(--accent)">2,847</div>
+    </div>
+    <div class="float-card card-2">
+      <div class="card-label">Reports Sent</div>
+      <div class="card-val" style="color:var(--success)">↑ 94%</div>
+    </div>
+    <div class="float-card card-3">
+      <div class="card-label">AI Accuracy</div>
+      <div class="card-val">99.2%</div>
+    </div>
+
+    <div class="hero-content">
+      <div class="brand-mark">
+        <div class="brand-icon">⚡</div>
+        <span class="brand-name">DataPulse</span>
+      </div>
+
+      <div class="hero-tag">
+        <span></span> AI-Powered SQL Engine
+      </div>
+
+      <h1>
+        Ask questions.<br/>
+        Get <em>answers.</em><br/>
+        Instantly.
+      </h1>
+
+      <p class="hero-sub">
+        Type in plain English. Our AI converts it to SQL,<br/>
+        fetches data, builds charts, and sends a report<br/>
+        straight to your WhatsApp.
+      </p>
+
+      <div class="feature-list">
+        <div class="feature-item">
+          <div class="dot dot-cyan">🧠</div>
+          Natural language → SQL via Groq LLM
+        </div>
+        <div class="feature-item">
+          <div class="dot dot-violet">📊</div>
+          Auto-generated bar, line &amp; pie charts
+        </div>
+        <div class="feature-item">
+          <div class="dot dot-green">📄</div>
+          Full PDF report with AI insights
+        </div>
+        <div class="feature-item">
+          <div class="dot dot-amber">📲</div>
+          Delivered via WhatsApp instantly
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+    <div class="auth-box">
+
+      <div class="tabs">
+        <button class="tab-btn {% if tab == 'login' %}active{% endif %}" onclick="switchTab('login')">Sign In</button>
+        <button class="tab-btn {% if tab == 'register' %}active{% endif %}" onclick="switchTab('register')">Register</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div class="form-section {% if tab == 'login' %}active{% endif %}" id="tab-login">
+        <div class="section-title">Welcome back</div>
+        <div class="section-sub">// sign in to your workspace</div>
+
+        {% if error and tab == 'login' %}
+        <div class="error-box">⚠ {{ error }}</div>
+        {% endif %}
+
+        <form action="/login" method="POST">
+          <div class="field">
+            <label>Phone Number</label>
+            <div class="input-wrap">
+              <span class="ico">📱</span>
+              <input type="tel" name="number" placeholder="91XXXXXXXXXX" required/>
+            </div>
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <div class="input-wrap">
+              <span class="ico">🔒</span>
+              <input type="password" name="password" placeholder="••••••••" required/>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary">Sign In →</button>
+        </form>
+
+        <div class="divider"></div>
+        <div class="alt-action">
+          No account? <a href="#" onclick="switchTab('register')">Create one</a>
+        </div>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div class="form-section {% if tab == 'register' %}active{% endif %}" id="tab-register">
+        <div class="section-title">Create account</div>
+        <div class="section-sub">// join DataPulse workspace</div>
+
+        {% if error and tab == 'register' %}
+        <div class="error-box">⚠ {{ error }}</div>
+        {% endif %}
+
+        <form action="/register" method="POST">
+          <div class="field">
+            <label>Full Name</label>
+            <div class="input-wrap">
+              <span class="ico">👤</span>
+              <input type="text" name="name" placeholder="Your name" required/>
+            </div>
+          </div>
+          <div class="field">
+            <label>WhatsApp Number</label>
+            <div class="input-wrap">
+              <span class="ico">📱</span>
+              <input type="tel" name="number" placeholder="91XXXXXXXXXX" required/>
+            </div>
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <div class="input-wrap">
+              <span class="ico">🔒</span>
+              <input type="password" name="password" placeholder="Create password" required/>
+            </div>
+          </div>
+          <div class="field">
+            <label>Confirm Password</label>
+            <div class="input-wrap">
+              <span class="ico">✅</span>
+              <input type="password" name="confirm_password" placeholder="Repeat password" required/>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary">Create Account →</button>
+        </form>
+
+        <div class="divider"></div>
+        <div class="alt-action">
+          Already have an account? <a href="#" onclick="switchTab('login')">Sign in</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active', (i===0&&tab==='login')||(i===1&&tab==='register')));
+      document.querySelectorAll('.form-section').forEach(s=>s.classList.remove('active'));
+      document.getElementById('tab-'+tab).classList.add('active');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+flask 
+groq 
+mysql-connector-python 
+twilio
+reportlab
+matplotlib
+pyngrok 
+pandas
+sqlalchemy
+pymysql
+requests

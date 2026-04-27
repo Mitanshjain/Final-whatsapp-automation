@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DataPulse — Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:      #06080f;
+      --surface: #0d1117;
+      --card:    #111827;
+      --border:  #1e2535;
+      --accent:  #00e5ff;
+      --accent2: #7c3aed;
+      --text:    #e2e8f0;
+      --muted:   #64748b;
+      --success: #10b981;
+      --warn:    #f59e0b;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 240px; flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      padding: 28px 20px;
+      position: sticky; top: 0; height: 100vh;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 40px;
+    }
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+    }
+    .logo-text { font-size: 16px; font-weight: 800; letter-spacing: .03em; }
+
+    .nav-label {
+      font-size: 9px; text-transform: uppercase;
+      letter-spacing: .12em; color: var(--muted);
+      margin-bottom: 8px; padding-left: 4px;
+    }
+    .nav-group { margin-bottom: 28px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 10px;
+      font-size: 13px; font-weight: 600; color: var(--muted);
+      text-decoration: none; cursor: pointer;
+      transition: all .2s; margin-bottom: 2px;
+    }
+    .nav-item:hover { background: rgba(255,255,255,.04); color: var(--text); }
+    .nav-item.active {
+      background: linear-gradient(135deg, rgba(0,229,255,.1), rgba(124,58,237,.1));
+      color: var(--accent); border: 1px solid rgba(0,229,255,.15);
+    }
+    .nav-item .ico { font-size: 16px; }
+
+    .sidebar-footer { margin-top: auto; }
+    .user-card {
+      background: rgba(255,255,255,.03);
+      border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px;
+    }
+    .user-avatar {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; margin-bottom: 10px;
+    }
+    .user-name { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+    .user-num  { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; }
+    .logout-btn {
+      display: flex; align-items: center; gap: 6px;
+      margin-top: 12px; padding: 7px 10px;
+      border-radius: 8px; border: 1px solid var(--border);
+      background: transparent; color: var(--muted);
+      font-family: 'Syne', sans-serif; font-size: 11px;
+      font-weight: 600; cursor: pointer; width: 100%;
+      transition: all .2s;
+    }
+    .logout-btn:hover { color: #ef4444; border-color: rgba(239,68,68,.3); }
+
+    /* ── MAIN ── */
+    .main { flex: 1; overflow-y: auto; padding: 36px; }
+
+    .page-header { margin-bottom: 32px; }
+    .page-header h2 { font-size: 24px; font-weight: 800; margin-bottom: 4px; }
+    .page-header p { font-size: 13px; color: var(--muted); font-family: 'DM Mono', monospace; }
+
+    /* stats grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px; margin-bottom: 28px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px;
+      position: relative; overflow: hidden;
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute; top: -20px; right: -20px;
+      width: 80px; height: 80px; border-radius: 50%;
+      opacity: .06;
+    }
+    .stat-card.c1::before { background: var(--accent); }
+    .stat-card.c2::before { background: var(--accent2); }
+    .stat-card.c3::before { background: var(--success); }
+    .stat-card.c4::before { background: var(--warn); }
+
+    .stat-icon { font-size: 22px; margin-bottom: 14px; }
+    .stat-val  { font-size: 28px; font-weight: 800; margin-bottom: 4px; }
+    .stat-label{ font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; }
+    .stat-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      margin-top: 8px; font-size: 10px; font-family: 'DM Mono', monospace;
+      padding: 3px 8px; border-radius: 100px;
+    }
+    .badge-up  { background: rgba(16,185,129,.1); color: var(--success); }
+    .badge-info{ background: rgba(0,229,255,.1); color: var(--accent); }
+
+    /* action cards */
+    .action-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 16px; margin-bottom: 28px;
+    }
+    .action-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px; padding: 28px;
+      cursor: pointer; text-decoration: none; display: block;
+      transition: border-color .25s, transform .2s;
+    }
+    .action-card:hover {
+      border-color: rgba(0,229,255,.3);
+      transform: translateY(-2px);
+    }
+    .action-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .action-card p  { font-size: 12px; color: var(--muted); font-family: 'DM Mono', monospace; line-height: 1.6; }
+    .action-icon {
+      width: 46px; height: 46px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; margin-bottom: 16px;
+    }
+    .icon-cyan  { background: rgba(0,229,255,.1); }
+    .icon-violet{ background: rgba(124,58,237,.1); }
+    .icon-green { background: rgba(16,185,129,.1); }
+    .icon-amber { background: rgba(245,158,11,.1); }
+
+    .action-arrow {
+      margin-top: 20px; font-size: 12px; color: var(--accent);
+      font-family: 'DM Mono', monospace;
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    /* pipeline viz */
+    .pipeline-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px; padding: 28px;
+      margin-bottom: 28px;
+    }
+    .section-heading {
+      font-size: 14px; font-weight: 700; margin-bottom: 24px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-heading .tag {
+      font-size: 9px; letter-spacing: .1em; text-transform: uppercase;
+      padding: 3px 8px; border-radius: 100px;
+      background: rgba(0,229,255,.1); color: var(--accent);
+      font-family: 'DM Mono', monospace;
+    }
+
+    .pipeline {
+      display: flex; align-items: center; gap: 0;
+      overflow-x: auto; padding-bottom: 8px;
+    }
+    .pipe-step {
+      display: flex; flex-direction: column; align-items: center;
+      flex-shrink: 0; text-align: center; min-width: 90px;
+    }
+    .pipe-icon {
+      width: 52px; height: 52px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; margin-bottom: 10px;
+      border: 1px solid var(--border);
+    }
+    .pipe-step p { font-size: 10px; color: var(--muted); font-family: 'DM Mono', monospace; max-width: 80px; }
+    .pipe-arrow {
+      flex-shrink: 0; width: 30px; height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      position: relative; margin: 0 4px; margin-bottom: 32px;
+    }
+    .pipe-arrow::after {
+      content: ''; position: absolute; right: -5px; top: -4px;
+      border: 5px solid transparent;
+      border-left: 8px solid var(--accent2);
+    }
+
+    /* recent activity */
+    .activity-section {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 28px;
+    }
+    .activity-item {
+      display: flex; align-items: flex-start; gap: 14px;
+      padding: 14px 0; border-bottom: 1px solid var(--border);
+    }
+    .activity-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .activity-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      flex-shrink: 0; margin-top: 5px;
+    }
+    .dot-g { background: var(--success); }
+    .dot-c { background: var(--accent); }
+    .dot-v { background: var(--accent2); }
+    .activity-text { font-size: 13px; }
+    .activity-time { font-size: 10px; color: var(--muted); font-family: 'DM Mono', monospace; margin-top: 3px; }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">⚡</div>
+      <span class="logo-text">DataPulse</span>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Workspace</div>
+      <a href="/dashboard" class="nav-item active"><span class="ico">🏠</span> Dashboard</a>
+      <a href="/query" class="nav-item"><span class="ico">💬</span> Query Engine</a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Reports</div>
+      <a class="nav-item"><span class="ico">📊</span> Charts</a>
+      <a class="nav-item"><span class="ico">📄</span> PDFs</a>
+      <a class="nav-item"><span class="ico">📲</span> WhatsApp</a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">System</div>
+      <a class="nav-item"><span class="ico">⚙️</span> Settings</a>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar">👤</div>
+        <div class="user-name">{{ name }}</div>
+        <div class="user-num">{{ number }}</div>
+        <a href="/logout">
+          <button class="logout-btn">🚪 Sign out</button>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+
+    <div class="page-header">
+      <h2>Welcome back, {{ name }} 👋</h2>
+      <p>// Last login: {{ last_login }} &nbsp;·&nbsp; DataPulse AI Engine v2.0</p>
+    </div>
+
+    <!-- STAT CARDS -->
+    <div class="stats-grid">
+      <div class="stat-card c1">
+        <div class="stat-icon">💬</div>
+        <div class="stat-val" style="color:var(--accent)">—</div>
+        <div class="stat-label">Queries Run</div>
+        <span class="stat-badge badge-info">↑ Session</span>
+      </div>
+      <div class="stat-card c2">
+        <div class="stat-icon">📄</div>
+        <div class="stat-val" style="color:var(--accent2)">—</div>
+        <div class="stat-label">PDFs Generated</div>
+        <span class="stat-badge badge-info">Auto-generated</span>
+      </div>
+      <div class="stat-card c3">
+        <div class="stat-icon">📲</div>
+        <div class="stat-val" style="color:var(--success)">—</div>
+        <div class="stat-label">WhatsApp Sent</div>
+        <span class="stat-badge badge-up">✓ Delivered</span>
+      </div>
+      <div class="stat-card c4">
+        <div class="stat-icon">🧠</div>
+        <div class="stat-val" style="color:var(--warn)">Groq</div>
+        <div class="stat-label">AI Engine</div>
+        <span class="stat-badge badge-up">● Online</span>
+      </div>
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="action-grid">
+      <a href="/query" class="action-card">
+        <div class="action-icon icon-cyan">💬</div>
+        <h3>Ask a Question</h3>
+        <p>Type in plain English. AI converts it to SQL, runs it, and builds a full report.</p>
+        <div class="action-arrow">Open Query Engine →</div>
+      </a>
+      <div class="action-card">
+        <div class="action-icon icon-violet">📊</div>
+        <h3>View Charts</h3>
+        <p>Bar, line, and pie charts auto-generated from your latest query results.</p>
+        <div class="action-arrow">View Last Report →</div>
+      </div>
+      <div class="action-card">
+        <div class="action-icon icon-green">📄</div>
+        <h3>Download PDF</h3>
+        <p>Full PDF with data table, charts, and AI-generated insights ready to share.</p>
+        <div class="action-arrow">Download →</div>
+      </div>
+      <div class="action-card">
+        <div class="action-icon icon-amber">📲</div>
+        <h3>Send via WhatsApp</h3>
+        <p>Push the latest report directly to your WhatsApp number via Meta API.</p>
+        <div class="action-arrow">Send Now →</div>
+      </div>
+    </div>
+
+    <!-- PIPELINE -->
+    <div class="pipeline-section">
+      <div class="section-heading">
+        Automation Pipeline <span class="tag">How It Works</span>
+      </div>
+      <div class="pipeline">
+        <div class="pipe-step">
+          <div class="pipe-icon icon-cyan">💬</div>
+          <p>Natural Language Input</p>
+        </div>
+        <div class="pipe-arrow"></div>
+        <div class="pipe-step">
+          <div class="pipe-icon icon-violet">🧠</div>
+          <p>Groq AI → SQL</p>
+        </div>
+        <div class="pipe-arrow"></div>
+        <div class="pipe-step">
+          <div class="pipe-icon" style="background:rgba(245,158,11,.1)">🗄️</div>
+          <p>MySQL Query</p>
+        </div>
+        <div class="pipe-arrow"></div>
+        <div class="pipe-step">
+          <div class="pipe-icon icon-cyan">🤖</div>
+          <p>AI Analysis</p>
+        </div>
+        <div class="pipe-arrow"></div>
+        <div class="pipe-step">
+          <div class="pipe-icon icon-violet">📊</div>
+          <p>Chart Generation</p>
+        </div>
+        <div class="pipe-arrow"></div>
+        <div class="pipe-step">
+          <div class="pipe-icon icon-green">📄</div>
+          <p>PDF Report</p>
+        </div>
+        <div class="pipe-arrow"></div>
+        <div class="pipe-step">
+          <div class="pipe-icon" style="background:rgba(16,185,129,.1)">📲</div>
+          <p>WhatsApp Delivery</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIVITY -->
+    <div class="activity-section">
+      <div class="section-heading">Recent Activity</div>
+      <div class="activity-item">
+        <div class="activity-dot dot-g"></div>
+        <div>
+          <div class="activity-text">Account created successfully</div>
+          <div class="activity-time">{{ last_login }}</div>
+        </div>
+      </div>
+      <div class="activity-item">
+        <div class="activity-dot dot-c"></div>
+        <div>
+          <div class="activity-text">Session started — DataPulse AI Engine ready</div>
+          <div class="activity-time">{{ last_login }}</div>
+        </div>
+      </div>
+      <div class="activity-item">
+        <div class="activity-dot dot-v"></div>
+        <div>
+          <div class="activity-text">WhatsApp registration message sent to {{ number }}</div>
+          <div class="activity-time">{{ last_login }}</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>
